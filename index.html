@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Evaluación · Infraestructura de Domótica Híbrida y Redes Avanzadas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== RESET & VARIABLES ===== */
+        :root {
+            --bg: #f0f7f9;
+            --surface: #ffffff;
+            --text: #0f2b3d;
+            --text-secondary: #1e5068;
+            --primary: #0d7377;
+            --primary-dark: #095c5f;
+            --primary-light: #d4f0f2;
+            --accent: #14b8a6;
+            --accent-glow: #2dd4bf;
+            --success: #059669;
+            --success-light: #d1fae5;
+            --error: #dc2626;
+            --error-light: #fee2e2;
+            --border: #d4e2e6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.12);
+            --radius: 12px;
+            --radius-xl: 20px;
+            --transition: 0.2s ease;
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+            --selected-bg: #1e6f9f;
+            --selected-text: #ffffff;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: var(--font);
+            background: linear-gradient(145deg, #eaf6f8, #dceef3, #e8f4f7);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: pan-y; /* permite scroll vertical, evita pull-to-refresh */
+        }
+        /* ===== CONTENEDOR PRINCIPAL ===== */
+        .app-container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e0edf1;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        /* ===== PANTALLA DE BIENVENIDA ===== */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 30px;
+            min-height: 60vh;
+            text-align: center;
+            gap: 20px;
+            background: var(--surface);
+            border-radius: var(--radius-xl);
+        }
+        .welcome-screen.hidden {
+            display: none;
+        }
+        .welcome-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.3;
+        }
+        .welcome-title small {
+            font-weight: 400;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            display: block;
+            margin-top: 6px;
+        }
+        .welcome-instructions {
+            max-width: 600px;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            background: #f6fbfc;
+            padding: 20px 24px;
+            border-radius: var(--radius);
+            border-left: 4px solid var(--primary);
+            text-align: left;
+        }
+        .welcome-instructions strong {
+            color: var(--text);
+        }
+        .btn-start {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 48px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(135deg, #0d7377, #14b8a6);
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(13, 115, 119, 0.35);
+            transition: all 0.25s ease;
+            font-family: var(--font);
+            letter-spacing: 0.02em;
+        }
+        .btn-start:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 24px rgba(13, 115, 119, 0.45);
+        }
+        .btn-start:active {
+            transform: scale(0.96);
+        }
+        /* ===== CUESTIONARIO (contenido principal) ===== */
+        .quiz-content {
+            display: none;
+            flex-direction: column;
+            padding: 24px 28px 20px;
+            gap: 18px;
+        }
+        .quiz-content.active {
+            display: flex;
+        }
+        .progress-section {
+            padding: 14px 28px 6px;
+            border-bottom: 1px solid var(--border);
+            background: #fafcfd;
+        }
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .progress-info .respondidas {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .progress-bar-track {
+            width: 100%;
+            height: 10px;
+            background: #dce8ed;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 20px;
+            background: linear-gradient(90deg, #0d7377, #14b8a6, #2dd4bf);
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+        .question-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-weight: 700;
+            font-size: 0.82rem;
+            padding: 6px 14px;
+            border-radius: 20px;
+            width: fit-content;
+        }
+        .question-indicator .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-glow);
+            animation: pulse-dot 1.5s infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.6); opacity: 0.5; }
+        }
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.6;
+            padding: 2px 0;
+        }
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            list-style: none;
+        }
+        .option-item {
+            display: flex;
+            align-items: stretch;
+            cursor: pointer;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            background: #fafdfe;
+            transition: all var(--transition);
+            overflow: hidden;
+            position: relative;
+        }
+        .option-item:hover:not(.disabled) {
+            border-color: #8cd9d0;
+            background: #f3faf9;
+        }
+        .option-item:active:not(.disabled) {
+            transform: scale(0.985);
+        }
+        .option-item.disabled {
+            cursor: default;
+            pointer-events: none;
+        }
+        /* Estilo de selección sin feedback – color altamente contrastante */
+        .option-item.selected {
+            border-color: var(--selected-bg) !important;
+            background: var(--selected-bg) !important;
+            color: var(--selected-text) !important;
+            box-shadow: 0 0 0 3px rgba(30, 111, 159, 0.3);
+        }
+        .option-item.selected .option-letter {
+            background: #0f4b6e !important;
+            color: #fff !important;
+            border-right-color: #0f4b6e !important;
+        }
+        .option-item.selected .option-text {
+            color: #fff !important;
+            font-weight: 600;
+        }
+        .option-item.selected .option-icon {
+            display: none;
+        }
+        .option-letter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            min-width: 48px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            background: #f0f6f8;
+            border-right: 2px solid var(--border);
+            transition: all var(--transition);
+        }
+        .option-text {
+            padding: 13px 16px;
+            flex: 1;
+            font-size: 0.93rem;
+            font-weight: 500;
+            color: var(--text);
+            line-height: 1.4;
+            display: flex;
+            align-items: center;
+            transition: color 0.2s;
+        }
+        .option-icon {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            min-width: 40px;
+            font-size: 1.3rem;
+        }
+        /* ===== Navegación ===== */
+        .nav-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 0 0;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 11px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: var(--font);
+            white-space: nowrap;
+        }
+        .nav-btn:active {
+            transform: scale(0.96);
+        }
+        .btn-prev {
+            background: #f0f6f8;
+            color: var(--text-secondary);
+            border: 1.5px solid #d4e2e6;
+        }
+        .btn-prev:hover {
+            background: #dce8ed;
+            color: var(--text);
+            border-color: #b8d4dc;
+        }
+        .btn-prev:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .btn-next {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(13, 115, 119, 0.3);
+        }
+        .btn-next:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(13, 115, 119, 0.4);
+        }
+        .btn-correct {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+            font-weight: 700;
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.3);
+        }
+        .btn-correct:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+        }
+        .btn-restart {
+            background: #fff;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            font-weight: 700;
+            display: none;
+        }
+        .btn-restart:hover {
+            background: var(--primary-light);
+        }
+        /* ===== PANTALLA DE RESULTADOS (tras corrección) ===== */
+        .results-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px;
+            gap: 18px;
+            text-align: center;
+            animation: fadeInUp 0.5s ease-out;
+        }
+        .results-screen.active {
+            display: flex;
+        }
+        .results-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .results-circle .inner-circle {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            box-shadow: var(--shadow);
+        }
+        .results-circle .percentage {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1;
+        }
+        .results-circle .pct-symbol {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .results-circle.excellent {
+            background: conic-gradient(#10b981 0deg, #10b981 var(--pct), #dce8ed var(--pct));
+        }
+        .results-circle.good {
+            background: conic-gradient(#14b8a6 0deg, #14b8a6 var(--pct), #dce8ed var(--pct));
+        }
+        .results-circle.fair {
+            background: conic-gradient(#f59e0b 0deg, #f59e0b var(--pct), #dce8ed var(--pct));
+        }
+        .results-circle.poor {
+            background: conic-gradient(#ef4444 0deg, #ef4444 var(--pct), #dce8ed var(--pct));
+        }
+        .results-summary {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            max-width: 600px;
+        }
+        .results-summary strong {
+            color: var(--text);
+        }
+        .results-emoji {
+            font-size: 3rem;
+        }
+        .results-detail {
+            width: 100%;
+            max-width: 700px;
+            text-align: left;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            max-height: 300px;
+            overflow-y: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+        }
+        .results-detail table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .results-detail th, .results-detail td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #eef3f5;
+            vertical-align: top;
+        }
+        .results-detail th {
+            font-weight: 600;
+            color: var(--text);
+            background: #f6fbfc;
+        }
+        .results-detail .correct-mark {
+            color: #059669;
+            font-weight: 700;
+        }
+        .results-detail .incorrect-mark {
+            color: #dc2626;
+            font-weight: 700;
+        }
+        .btn-new-test {
+            display: none;
+            padding: 14px 32px;
+            border-radius: 50px;
+            border: none;
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(13, 115, 119, 0.3);
+            transition: all 0.25s ease;
+            font-family: var(--font);
+        }
+        .btn-new-test:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(13, 115, 119, 0.4);
+        }
+        .btn-new-test.visible {
+            display: inline-flex;
+        }
+        /* ===== MODAL CONTRASEÑA ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-box {
+            background: #fff;
+            border-radius: var(--radius-xl);
+            padding: 30px 28px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+        .modal-box h3 {
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+        .modal-box p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+        }
+        .modal-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-family: var(--font);
+            outline: none;
+            transition: border 0.2s;
+            margin-bottom: 12px;
+        }
+        .modal-input:focus {
+            border-color: var(--primary);
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .modal-actions button {
+            padding: 10px 24px;
+            border-radius: 25px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: all 0.2s;
+        }
+        .modal-actions .btn-confirm {
+            background: var(--primary);
+            color: #fff;
+        }
+        .modal-actions .btn-confirm:hover {
+            background: var(--primary-dark);
+        }
+        .modal-actions .btn-cancel {
+            background: #f0f6f8;
+            color: var(--text-secondary);
+        }
+        .modal-actions .btn-cancel:hover {
+            background: #dce8ed;
+        }
+        .modal-error {
+            color: #dc2626;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            display: none;
+        }
+        .modal-error.visible {
+            display: block;
+        }
+        /* ===== ANIMACIONES ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 600px) {
+            body { padding: 8px; }
+            .app-container { border-radius: var(--radius); }
+            .welcome-screen { padding: 30px 16px; min-height: 50vh; }
+            .welcome-title { font-size: 1.4rem; }
+            .welcome-instructions { font-size: 0.9rem; padding: 16px; }
+            .btn-start { padding: 14px 32px; font-size: 1rem; }
+            .quiz-content { padding: 16px 14px 14px; gap: 14px; }
+            .progress-section { padding: 10px 14px 4px; }
+            .question-text { font-size: 0.95rem; }
+            .option-text { font-size: 0.85rem; padding: 10px 12px; }
+            .option-letter { width: 38px; min-width: 38px; font-size: 0.9rem; }
+            .nav-btn { padding: 9px 14px; font-size: 0.8rem; }
+            .results-circle { width: 120px; height: 120px; }
+            .results-circle .inner-circle { width: 94px; height: 94px; }
+            .results-circle .percentage { font-size: 1.6rem; }
+            .modal-box { padding: 24px 18px; }
+        }
+        @media (min-width: 601px) and (max-width: 1024px) {
+            .app-container { max-width: 800px; }
+            .welcome-title { font-size: 1.6rem; }
+        }
+        @media (min-width: 1400px) {
+            .app-container { max-width: 1000px; }
+            .question-text { font-size: 1.15rem; }
+            .option-text { font-size: 1rem; }
+            .welcome-screen { padding: 60px 40px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="appContainer">
+    <!-- ===== PANTALLA DE BIENVENIDA ===== -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-title">
+            Evaluación Técnica
+            <small>Infraestructura de Domótica Híbrida · Redes Avanzadas</small>
+        </div>
+        <div class="welcome-instructions">
+            <strong>Instrucciones:</strong><br>
+            Esta prueba consta de <strong id="totalQuestionsDisplay">10</strong> preguntas seleccionadas aleatoriamente de un banco de 40 ítems.
+            <br><br>
+            • Lee cada pregunta y selecciona una respuesta.<br>
+            • Puedes navegar entre preguntas usando los botones <strong>Anterior</strong> y <strong>Siguiente</strong>.<br>
+            • Al finalizar, haz clic en <strong>Corrección</strong> e ingresa la contraseña proporcionada por tu profesor.<br>
+            • Una vez corregida, podrás ver tus aciertos y el detalle de respuestas.<br>
+            • Para un nuevo intento, usa el botón <strong>Nueva Prueba</strong> que aparecerá tras la corrección.
+        </div>
+        <button class="btn-start" id="btnStart">▶ Comenzar Evaluación</button>
+    </div>
+
+    <!-- ===== CUESTIONARIO ===== -->
+    <div class="quiz-content" id="quizContent">
+        <div class="progress-section">
+            <div class="progress-info">
+                <span>Progreso de la evaluación</span>
+                <span class="respondidas" id="respondidasCount">0 / <span id="totalResp">10</span> respondidas</span>
+            </div>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill" id="progressBarFill" style="width:0%;"></div>
+            </div>
+        </div>
+        <div class="question-indicator"><span class="dot"></span> <span id="qIndicatorText">Pregunta 1 de <span id="totalQ">10</span></span></div>
+        <p class="question-text" id="questionText"></p>
+        <ul class="options-list" id="optionsList"></ul>
+        <div class="nav-section">
+            <button class="nav-btn btn-prev" id="btnPrev">← Anterior</button>
+            <button class="nav-btn btn-correct" id="btnCorrect">🔐 Corrección</button>
+            <button class="nav-btn btn-next" id="btnNext">Siguiente →</button>
+        </div>
+    </div>
+
+    <!-- ===== PANTALLA DE RESULTADOS ===== -->
+    <div class="results-screen" id="resultsScreen">
+        <div class="results-emoji" id="resultsEmoji">🎯</div>
+        <div class="results-circle" id="resultsCircle">
+            <div class="inner-circle">
+                <span class="percentage" id="resultsPercentage">0</span>
+                <span class="pct-symbol">%</span>
+            </div>
+        </div>
+        <div class="results-summary" id="resultsSummary"></div>
+        <div class="results-detail" id="resultsDetail"></div>
+        <button class="btn-new-test" id="btnNewTest">🔄 Nueva Prueba</button>
+    </div>
+</div>
+
+<!-- ===== MODAL CONTRASEÑA ===== -->
+<div class="modal-overlay" id="passwordModal">
+    <div class="modal-box">
+        <h3>🔐 Corrección</h3>
+        <p>Ingresa la contraseña proporcionada por tu profesor para ver los resultados.</p>
+        <input type="password" class="modal-input" id="passwordInput" placeholder="Contraseña" autocomplete="off">
+        <div class="modal-error" id="modalError">Solicita la corrección a tu profesor</div>
+        <div class="modal-actions">
+            <button class="btn-confirm" id="modalConfirm">Verificar</button>
+            <button class="btn-cancel" id="modalCancel">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    'use strict';
+
+    // ==================== SEGURIDAD ====================
+    // Bloquear teclas de inspección
+    document.addEventListener('keydown', function(e) {
+        if (e.keyCode === 123) { e.preventDefault(); return false; } // F12
+        if (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) {
+            e.preventDefault(); return false; // Ctrl+Shift+I/J/C
+        }
+        if (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 83)) { e.preventDefault(); return false; } // Ctrl+U, Ctrl+S
+        if (e.ctrlKey && e.keyCode === 80) { e.preventDefault(); return false; } // Ctrl+P (opcional)
+    });
+    // Deshabilitar menú contextual
+    document.addEventListener('contextmenu', function(e) { e.preventDefault(); return false; });
+    // Deshabilitar copiar, pegar, cortar, arrastrar
+    document.addEventListener('copy', function(e) { e.preventDefault(); return false; });
+    document.addEventListener('paste', function(e) { e.preventDefault(); return false; });
+    document.addEventListener('cut', function(e) { e.preventDefault(); return false; });
+    document.addEventListener('dragstart', function(e) { e.preventDefault(); return false; });
+    document.addEventListener('selectstart', function(e) { e.preventDefault(); return false; });
+    // Prevenir botón "Atrás" del navegador
+    window.addEventListener('popstate', function(e) {
+        if (!document.getElementById('resultsScreen').classList.contains('active')) {
+            if (!confirm('⚠️ ¿Estás seguro de que quieres salir? Perderás el progreso actual.')) {
+                history.pushState(null, null, location.href);
+            }
+        }
+    });
+    // Prevenir recarga / cierre
+    window.addEventListener('beforeunload', function(e) {
+        if (!document.getElementById('resultsScreen').classList.contains('active')) {
+            e.preventDefault();
+            e.returnValue = '⚠️ Si recargas o cierras, perderás el progreso de la evaluación.';
+        }
+    });
+    // Prevenir pull-to-refresh en móviles
+    let touchStartY = 0;
+    document.addEventListener('touchstart', function(e) {
+        touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    document.addEventListener('touchmove', function(e) {
+        const touchY = e.touches[0].clientY;
+        const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+        if (scrollTop === 0 && touchY > touchStartY) {
+            e.preventDefault();
+        }
+    }, { passive: false });
+
+    // ==================== BANCO DE PREGUNTAS (fusionado) ====================
+    const BANK = [
+        // -------- INFRAESTRUCTURA DE DOMÓTICA HÍBRIDA (primer archivo) --------
+        { id: 'd1', text: 'Un sistema de cámaras de seguridad presenta latencia intermitente y pérdida de paquetes durante el grabado en el NVR. Siguiendo el pilar fundamental de la infraestructura, ¿cuál es la acción correctiva prioritaria?', options: ['Sustituir el router por un modelo Mesh de triple banda.', 'Migrar el enlace del NVR hacia una conexión cableada.', 'Aumentar la potencia de transmisión en los nodos Wi-Fi.', 'Reubicar las cámaras a menos de cinco metros del nodo.', 'Cambiar el canal de comunicación en la banda de 2.4 GHz.'], correctIndex: 1, justification: 'La estabilidad es crítica y los dispositivos de seguridad (NVR) deben estar conectados por cable para evitar la saturación inalámbrica. Las otras opciones son paliativos pero no resuelven la causa raíz estructural.' },
+        { id: 'd2', text: 'Durante una auditoría de red en un hogar inteligente con alta densidad de clientes, se detecta que los nodos Mesh están conectados en serie (Daisy-chaining). ¿Qué efecto técnico se busca mitigar al cambiar a una topología en estrella?', options: ['La interferencia electromagnética de líneas externas.', 'El ruido eléctrico generado por los electrodomésticos.', 'La acumulación de latencia por cada salto adicional.', 'El consumo energético excesivo de los nodos remotos.', 'La diafonía producida por cables de categorías bajas.'], correctIndex: 2, justification: 'Evitar el encadenamiento (Daisy-chaining) es vital porque cada salto adicional añade latencia; la meta técnica es que todos los nodos apunten al principal.' },
+        { id: 'd3', text: 'Usted debe interconectar dos plantas de una vivienda con muros de hormigón armado que atenúan la señal en >40dB, pero no es posible realizar perforaciones para nuevo cableado Ethernet. ¿Cuál es la solución más estable?', options: ['Instalar un PLC de alta gama en los enchufes de pared.', 'Implementar una red MoCA 2.5 usando el cable coaxial.', 'Colocar repetidores Wi-Fi en las escaleras de acceso.', 'Utilizar un nodo Mesh inalámbrico con backhaul de 6GHz.', 'Configurar un puente inalámbrico mediante banda 2.4GHz.'], correctIndex: 1, justification: 'MoCA 2.5 se describe como una solución extremadamente estable que usa el cableado coaxial existente como red troncal, ideal para superar paredes gruesas donde el Wi-Fi no penetra.' },
+        { id: 'd4', text: 'Al planificar el despliegue de puntos de acceso Wi-Fi en los techos de una residencia, ¿qué tecnología permite unificar la transmisión de datos y el suministro de hasta 90W de potencia?', options: ['El uso de adaptadores PLC con salida de red integrada.', 'El estándar PoE++ mediante cableado de par trenzado.', 'La conexión MoCA 2.5 con divisores de señal activa.', 'El empleo de cableado Cat.6a con inyectores pasivos.', 'La implementación de nodos Mesh con baterías internas.'], correctIndex: 1, justification: 'PoE++ es la tecnología capaz de transportar datos y energía (hasta 90W) en un solo cable, facilitando la instalación en techos o exteriores.' },
+        { id: 'd5', text: 'Un hogar inteligente experimenta colapsos frecuentes en la red inalámbrica debido a la alta densidad de sensores IoT. ¿Qué estrategia de segmentación lógica es la más recomendada pedagógicamente?', options: ['Agrupar todos los dispositivos en una sola banda de 6 GHz.', 'Reservar la banda de 2.4 GHz para dispositivos simples.', 'Limitar el acceso de dispositivos de streaming por cable.', 'Desactivar el SSID de invitados para liberar el espectro.', 'Forzar a los sensores de baja latencia a usar la red PLC.'], correctIndex: 1, justification: 'Es una buena práctica separar los dispositivos IoT simples en redes de 2.4 GHz, dejando las bandas de 5 GHz o 6 GHz para dispositivos de alto consumo como streaming o gaming.' },
+        { id: 'd6', text: 'Tras instalar un tendido de cableado estructurado, un sensor cableado presenta fallas intermitentes que no desaparecen con reinicios. ¿Cuál es el paso de certificación técnica indispensable?', options: ['Verificar que el cable sea de categoría 5e o superior.', 'Comprobar la continuidad de los ocho hilos del cable.', 'Medir la distancia total del cable para evitar ecos.', 'Validar la ausencia de curvas cerradas en el tendido.', 'Revisar que el aislamiento exterior sea de tipo pleno.'], correctIndex: 1, justification: 'Un cable mal crimpado es la causa principal de fallos intermitentes y es fundamental certificar la continuidad de los 8 hilos según la norma T568B.' },
+        { id: 'd7', text: 'En una fase de diseño, se identifica que la ruta del cableado de datos debe pasar cerca de un cuadro eléctrico de alta tensión. ¿Qué medida preventiva dicta la hoja de ruta técnica?', options: ['Utilizar únicamente conectores RJ45 blindados en red.', 'Mapear las rutas lejos de las líneas de alta tensión.', 'Instalar filtros de ruido en cada puerto del switch.', 'Incrementar la velocidad del backhaul a MoCA 2.5.', 'Reducir la longitud del cable por debajo de 50 metros.'], correctIndex: 1, justification: 'La planificación y canalización deben mapear rutas alejadas de líneas eléctricas de alta tensión para minimizar las interferencias electromagnéticas (EMI).' },
+        { id: 'd8', text: 'Un cliente solicita una infraestructura que soporte un ancho de banda de 10 Gbps y minimice la diafonía para futuras expansiones. ¿Qué estándar de cableado debe especificarse en el proyecto?', options: ['Cableado Cat.5e con certificación de cuatro hilos.', 'Cableado Cat.6 con conectores de plástico estándar.', 'Cableado Cat.6a o Cat.7 para garantizar el soporte.', 'Cableado coaxial RG6 con adaptadores de tipo MoCA.', 'Cableado de alimentación compatible con sistemas PLC.'], correctIndex: 2, justification: 'Se recomienda explícitamente Cat.6a / Cat.7 para garantizar 10 Gbps y reducir la diafonía o interferencia entre cables.' },
+        { id: 'd9', text: 'Al configurar una red Mesh con backhaul cableado (Ethernet), ¿cuál es el beneficio inmediato para los dispositivos móviles de la vivienda?', options: ['El aumento de la potencia de transmisión de los nodos.', 'La liberación del espectro inalámbrico para los clientes.', 'El cifrado automático de todas las comunicaciones IoT.', 'La reducción del consumo de batería en sensores Zigbee.', 'La eliminación total de la necesidad de segmentar SSID.'], correctIndex: 1, justification: 'Usar Ethernet para la interconexión entre nodos (backhaul) libera el 100% del espectro inalámbrico para los dispositivos que no tienen otra opción de conexión, como los móviles.' },
+        { id: 'd10', text: 'Se reporta que la red PLC de una casa pierde velocidad drásticamente cada vez que se utiliza la lavadora o el microondas. ¿A qué fenómeno técnico responde este comportamiento?', options: ['Al exceso de calor generado por los electrodomésticos.', 'A la sensibilidad del sistema frente al ruido eléctrico.', 'Al consumo excesivo de corriente en el circuito local.', 'A la diafonía producida por cables eléctricos viejos.', 'Al bloqueo de señales por la estructura metálica (Jaula).'], correctIndex: 1, justification: 'El PLC transforma enchufes en puertos de red, pero es una solución sensible al ruido eléctrico de los electrodomésticos.' },
+        { id: 'd11', text: 'Durante la auditoría de obstáculos, se determina que una pared genera una atenuación de señal muy alta. ¿Cuál es el material más probable que causa una pérdida superior a 40dB?', options: ['Paneles de madera tratada para acabados interiores.', 'Placas de yeso laminado con perfiles de aluminio.', 'Muros construidos con bloques de hormigón armado.', 'Divisiones de vidrio templado para oficinas abiertas.', 'Estructuras de ladrillo hueco sin recubrimiento fino.'], correctIndex: 2, justification: 'Se menciona específicamente el hormigón armado como un material capaz de atenuar la señal en más de 40dB.' },
+        { id: 'd12', text: 'Un instalador decide conectar los nodos Mesh inalámbricos en una cadena lineal (uno tras otro). ¿Qué problema de diagnóstico aparecerá en el nodo más alejado del router?', options: ['Una disminución crítica en el voltaje de operación.', 'Una latencia excesiva debido a los múltiples saltos.', 'Una interferencia por diafonía en el cableado físico.', 'Una pérdida de compatibilidad con la norma T568B.', 'Una saturación de los puertos MoCA 2.5 del sistema.'], correctIndex: 1, justification: 'El "Daisy-chaining" o encadenamiento añade latencia con cada salto adicional, por lo que se recomienda la topología en estrella.' },
+        { id: 'd13', text: 'Para asegurar la interoperabilidad y el correcto funcionamiento de los 8 hilos en un sistema domótico, ¿qué norma de terminación debe seguirse estrictamente?', options: ['La normativa técnica de seguridad eléctrica residencial.', 'El estándar internacional de comunicaciones MoCA 2.5.', 'La configuración de colores bajo la norma T568B.', 'El protocolo de direccionamiento de dispositivos IoT.', 'La guía de instalación de potencias superiores PoE++.'], correctIndex: 2, justification: 'Es muy importante asegurar que los cables sigan la norma T568B para garantizar la continuidad y evitar fallos.' },
+        { id: 'd14', text: '¿Cuál es la principal desventaja de saturar el Wi-Fi con sensores y luces IoT de baja latencia según la estrategia pedagógica planteada?', options: ['El incremento desmedido en el costo de la factura eléctrica.', 'La inestabilidad de la red por alta densidad de clientes.', 'La incompatibilidad de los sensores con redes de 5 GHz.', 'El desgaste prematuro de los procesadores del router.', 'La necesidad de certificar cada sensor bajo la norma T568B.'], correctIndex: 1, justification: 'El error común mencionado es saturar el Wi-Fi con dispositivos IoT que requieren baja latencia, lo que genera inestabilidad; por ello se propone una infraestructura híbrida donde lo cableado sea la regla.' },
+        { id: 'd15', text: 'Un sistema de domótica requiere la instalación de un nodo Mesh en un área sin cableado Ethernet pero con tomas de televisión antiguas. ¿Qué tecnología es la recomendada?', options: ['La implementación de un enlace PLC de nueva generación.', 'La utilización de MoCA 2.5 para crear una red troncal.', 'El uso de PoE++ para alimentar el nodo desde el coaxial.', 'La instalación de un puente Wi-Fi en la banda de 6 GHz.', 'El tendido de un cable Cat.7 por las tuberías de agua.'], correctIndex: 1, justification: 'MoCA 2.5 permite usar el cableado coaxial de TV como red troncal, alcanzando velocidades superiores a 2.5 Gbps y ofreciendo gran estabilidad.' },
+        { id: 'd16', text: '¿Qué característica técnica define a la topología en estrella como superior para el manejo de nodos Mesh en un hogar inteligente?', options: ['La capacidad de alimentar todos los nodos vía MoCA.', 'La conexión directa de cada nodo al nodo principal.', 'El uso exclusivo de la banda de 2.4 GHz para datos.', 'La eliminación de ruidos eléctricos mediante filtros.', 'El soporte de anchos de banda superiores a 90 Watts.'], correctIndex: 1, justification: 'En la topología en estrella, todos los nodos apuntan al nodo principal, lo que minimiza saltos y latencia, a diferencia del Daisy-chaining.' },
+        { id: 'd17', text: 'En la "Hoja de Ruta Técnica", ¿cuál es el primer paso recomendado antes de proceder con el tendido de cables o la ubicación de nodos?', options: ['La certificación de los 8 hilos mediante norma T568B.', 'El mapeo de rutas lejos de las líneas de alta tensión.', 'La realización de una auditoría de obstáculos físicos.', 'La configuración de los SSID para segmentar la red.', 'La instalación de inyectores PoE++ para las cámaras IP.'], correctIndex: 2, justification: 'La ruta de implementación comienza con la "Auditoría de Obstáculos" para identificar materiales que atenúan la señal y planificar la ubicación de nodos.' },
+        { id: 'd18', text: '¿Por qué se considera que el cableado es la "columna vertebral" y el inalámbrico solo un "complemento estratégico"?', options: ['Debido a que el cableado es más económico de instalar.', 'Porque la estabilidad es más crítica que la velocidad.', 'Por la imposibilidad de usar PoE++ en redes inalámbricas.', 'Para permitir que el PLC funcione sin ruidos eléctricos.', 'Para cumplir estrictamente con la certificación T568B.'], correctIndex: 1, justification: 'Para un hogar inteligente, la estabilidad es más crítica que la velocidad máxima, y los dispositivos críticos deben estar cableados para asegurar esa estabilidad.' },
+        { id: 'd19', text: 'Un técnico detecta que una red domótica tiene fallos intermitentes. Al revisar los cables, nota que solo se probó la conectividad básica. ¿Qué debería certificar específicamente?', options: ['La velocidad de descarga desde el router principal.', 'La continuidad de los 8 hilos del cable de red.', 'La potencia en Watts entregada por el sistema PoE.', 'La frecuencia de operación de los dispositivos IoT.', 'La ausencia de cables coaxiales cerca del cable de red.'], correctIndex: 1, justification: 'Es vital certificar la continuidad de los 8 hilos, ya que un cable mal crimpado es la causa principal de fallos intermitentes.' },
+        { id: 'd20', text: 'Si se desea instalar una cámara exterior de alta potencia que requiere 70W para sus motores y calefactor, ¿qué tecnología es indispensable?', options: ['Un adaptador MoCA 2.5 con salida de energía DC.', 'Una conexión PLC optimizada para alta intensidad.', 'El uso de un switch o inyector con soporte PoE++.', 'Un cable Cat.6 estándar con alimentación externa.', 'Un nodo Mesh con backhaul cableado de categoría 7.'], correctIndex: 2, justification: 'El estándar PoE++ permite transportar energía de hasta 90W, lo cual es vital para alimentar dispositivos de alto consumo como cámaras IP exteriores o puntos de acceso potentes.' },
+
+        // -------- REDES DOMÉSTICAS AVANZADAS (segundo archivo) --------
+        { id: 'r1', text: 'En un entorno donde se requiere un rendimiento de 40 Gbps en distancias cortas, ¿qué restricción técnica es crítica para el cableado Cat.8?', options: ['Limitar la extensión a 30 metros.', 'Instalar blindaje de tipo S/FTP.', 'Operar en frecuencias de 2000 MHz.', 'Evitar la congestión del espectro.', 'Reducir la latencia en centros de datos.'], correctIndex: 0, justification: 'El material especifica que Cat.8 alcanza 40 Gbps solo en distancias cortas (30m). Las opciones B, C y E son características técnicas correctas pero no representan la restricción de diseño solicitada, mientras que D es un beneficio, no una restricción.' },
+        { id: 'r2', text: 'Al diseñar una topología Mesh, ¿por qué se desaconseja el uso de una configuración de "Daisy-Chain" excesiva?', options: ['Incrementa la latencia en cada salto.', 'Reduce la cobertura total de la red.', 'Bloquea el uso de bandas de 6 GHz.', 'Impide el roaming entre los nodos.', 'Requiere cables coaxiales adicionales.'], correctIndex: 0, justification: 'El material indica que cada salto inalámbrico añade latencia, por lo que se prefiere la topología en estrella. Las opciones B, D y E no son consecuencias directas del daisy-chain según la fuente, y C es una característica de WiFi 6E/7 independiente de la topología.' },
+        { id: 'r3', text: '¿Cuál es la principal ventaja arquitectónica de utilizar MoCA 2.5 frente a PLC (Power Line Communication)?', options: ['Ofrece una estabilidad de red excelente.', 'Permite una instalación sin obras físicas.', 'Reduce el costo de los nodos satelitales.', 'Facilita la movilidad de los dispositivos.', 'Elimina el ruido de los electrodomésticos.'], correctIndex: 0, justification: 'Según la matriz de decisión y el detalle técnico, MoCA 2.5 tiene una estabilidad "Excelente", mientras que PLC es "Variable" debido al ruido eléctrico. B es común a ambos, y C, D, E no son las ventajas comparativas destacadas en las fuentes.' },
+        { id: 'r4', text: 'Al implementar puntos de acceso WiFi 7 y cámaras de alta resolución, ¿qué acción es prioritaria según la "Regla de Oro" del PoE?', options: ['Calcular el presupuesto total de potencia.', 'Instalar inyectores en cada punto final.', 'Utilizar cables de categoría inferior a 6.', 'Ignorar el consumo de las cámaras tipo IP.', 'Limitar el tráfico de datos en el switch.'], correctIndex: 0, justification: 'La cuarta regla de oro exige dimensionar el "Power Budget" para asegurar que el switch soporte el estándar 802.3bt (PoE++). B es una alternativa no ideal, C contradice las buenas prácticas, y D y E son errores de gestión técnica.' },
+        { id: 'r5', text: '¿Qué propiedad técnica hace que la Fibra Óptica Plástica (POF) sea ideal para backhaul en ductos eléctricos ruidosos?', options: ['Presentar inmunidad al ruido magnético.', 'Soportar anchos de banda de 10 Gbps.', 'Facilitar fusiones ópticas profesionales.', 'Alcanzar distancias mayores a 100 metros.', 'Utilizar conectores RJ45 estandarizados.'], correctIndex: 0, justification: 'El material destaca que la POF es inmune al ruido electromagnético y puede compartir ductos con cables eléctricos. B es incorrecto (máximo 1 Gbps), C es para FTTH, D es incorrecto (máximo 50m) y E no aplica a fibra.' },
+        { id: 'r6', text: '¿Cómo mejora la tecnología MLO (Multi-Link Operation) del WiFi 7 la experiencia del usuario en comparación con estándares previos?', options: ['Transmite datos en múltiples bandas a la vez.', 'Amplía el espectro mediante la banda 6 GHz.', 'Duplica el ancho de banda a canales 320 MHz.', 'Permite la retrocompatibilidad con WiFi 6.', 'Aumenta la densidad de clientes conectados.'], correctIndex: 0, justification: 'MLO permite transmitir y recibir datos simultáneamente a través de múltiples bandas (2.4, 5 y 6 GHz), reduciendo la latencia. B y C son características de WiFi 7 pero no definen específicamente a MLO.' },
+        { id: 'r7', text: 'Ante una "Zona Muerta Total" en una habitación rodeada de muros de hormigón armado, ¿qué solución física es la más eficiente?', options: ['Desplegar infraestructura física cableada.', 'Aumentar la potencia del router principal.', 'Cambiar la frecuencia de 5 GHz a 2.4 GHz.', 'Instalar un nodo Mesh de tipo inalámbrico.', 'Utilizar repetidores de señal de bajo costo.'], correctIndex: 0, justification: 'La advertencia sobre muros de hormigón indica una atenuación >40dB, requiriendo infraestructura física para superar la zona muerta. B, C, D y E fallarían ante la barrera física masiva descrita.' },
+        { id: 'r8', text: 'En la etapa de planificación de cableado estructurado, ¿cuál es el procedimiento estándar para minimizar la Interferencia Electromagnética (EMI)?', options: ['Evitar el tendido paralelo a líneas de alta tensión.', 'Exceder el radio de curvatura máximo permitido.', 'Utilizar exclusivamente conectores de tipo RJ45.', 'Aplicar una tensión de tracción elevada al cable.', 'Ignorar el mapeo de la infraestructura existente.'], correctIndex: 0, justification: 'El material instruye mapear la ruta evitando líneas eléctricas para minimizar EMI. B y D dañan el cable físicamente, C es un componente y E es una mala práctica.' },
+        { id: 'r9', text: '¿Qué función cumplen específicamente los protocolos IEEE 802.11k/v/r en una red con múltiples nodos?', options: ['Facilitar el roaming transparente sin cortes.', 'Asignar direcciones IP a los nuevos clientes.', 'Encriptar el tráfico de la red inalámbrica.', 'Priorizar el tráfico de voz sobre el de datos.', 'Configurar el backhaul mediante cable MoCA.'], correctIndex: 0, justification: 'Estos protocolos permiten que los dispositivos cambien entre nodos en milisegundos sin interrupciones. B, C, D y E son funciones de red, pero no corresponden a estos protocolos según la fuente.' },
+        { id: 'r10', text: '¿Cuál es el principal beneficio de la banda de 6 GHz introducida en WiFi 6E y consolidada en WiFi 7?', options: ['Aliviar la congestión en entornos densos.', 'Incrementar el alcance a través de muros.', 'Permitir el uso de cables coaxiales viejos.', 'Reducir el costo de los puntos de acceso.', 'Eliminar la necesidad de switches PoE++.'], correctIndex: 0, justification: 'El espectro de 6 GHz está diseñado específicamente para aliviar la congestión en entornos residenciales densos. B es falso (a mayor frecuencia, menor penetración), y C, D, E no guardan relación técnica.' },
+        { id: 'r11', text: 'Al certificar una instalación de cable S/FTP, ¿qué elemento adicional debe verificar el tester LAN según la guía práctica?', options: ['Verificar el apantallamiento hacia tierra (GND).', 'Comprobar la velocidad de 40 Gbps en el link.', 'Medir la potencia de salida en watts del PoE.', 'Validar la retrocompatibilidad con WiFi 6.', 'Asegurar que el cable sea de fibra plástica.'], correctIndex: 0, justification: 'Para cables S/FTP, es necesario verificar la continuidad de los 8 hilos y el apantallamiento (GND). B es rendimiento, C es PoE y E es un tipo de medio distinto.' },
+        { id: 'r12', text: '¿Por qué es fundamental respetar el radio de curvatura máximo durante el tendido de un cable Ethernet?', options: ['Para no romper los pares trenzados internos.', 'Para facilitar el crimpado de módulos Keystone.', 'Para evitar interferencias de radiofrecuencia.', 'Para cumplir con la norma de colores T568B.', 'Para reducir el costo total de la instalación.'], correctIndex: 0, justification: 'Tirar del cable excediendo el radio de curvatura o la tensión puede romper los pares trenzados internos, afectando el rendimiento. B, C y D son procesos distintos, y E no es una consecuencia técnica.' },
+        { id: 'r13', text: 'En el diseño de un "Master Blueprint", ¿qué tecnología se recomienda para conectar una PC de Gaming en una oficina doméstica?', options: ['Conectar directo mediante cable de Cat.6a.', 'Utilizar un enchufe de tipo PLC en el muro.', 'Emplear un nodo Mesh en modo inalámbrico.', 'Habilitar la banda de 2.4 GHz en el router.', 'Instalar un adaptador MoCA 2.5 en el rack.'], correctIndex: 0, justification: 'El plano maestro y la matriz de decisión ubican a la PC de Gaming conectada directamente vía Cat.6a para máxima estabilidad y velocidad. B, C y D ofrecen menor rendimiento.' },
+        { id: 'r14', text: '¿Cuál es la limitación técnica más importante al considerar PLC (HomePlug AV2) como backhaul alternativo?', options: ['Es sensible al ruido de los electrodomésticos.', 'Carece de puertos de red en los adaptadores.', 'Requiere una red de televisión por cable activa.', 'Limita la velocidad máxima a solo 100 Mbps.', 'Necesita herramientas de fusión especializadas.'], correctIndex: 0, justification: 'El PLC es sensible al ruido de motores (neveras) y cruces de fases en el tablero eléctrico. C aplica a MoCA, D es incorrecto (llega a 1 Gbps o más teóricos) y E aplica a fibra.' },
+        { id: 'r15', text: 'Según el "Checklist del Especialista", ¿cuál es el propósito de la regla "Cablear lo Inmóvil"?', options: ['Liberar el espectro WiFi para los móviles.', 'Reducir el consumo de energía del switch.', 'Evitar el uso de protocolos 802.11k/v/r.', 'Eliminar la necesidad de una red híbrida.', 'Cumplir con la certificación de tipo S/FTP.'], correctIndex: 0, justification: 'Cablear dispositivos fijos (TVs, consolas) libera el aire para dispositivos que realmente necesitan movilidad. Las demás opciones no representan el beneficio arquitectónico descrito.' },
+        { id: 'r16', text: '¿Qué característica diferencia al estándar PoE++ (802.3bt) de versiones anteriores de Power over Ethernet?', options: ['Capacidad de entregar hasta 90W de potencia.', 'Posibilidad de transmitir datos a 10 Gbps.', 'Inmunidad total ante interferencias de tipo EMI.', 'Uso exclusivo de fibra óptica de tipo plástico.', 'Requerimiento de un electricista para el techo.'], correctIndex: 0, justification: 'El estándar 802.3bt (PoE++) entrega hasta 90W, permitiendo alimentar dispositivos de alto consumo como APs WiFi 7. B, C y D son errores técnicos, y E es lo que el PoE evita.' },
+        { id: 'r17', text: 'Al realizar una "Auditoría de Obstáculos" para nodos Mesh, ¿qué elemento debe evitarse por causar degradación de señal?', options: ['Ubicar satélites detrás de espejos o peceras.', 'Buscar una línea de visión parcial o puertas.', 'Interconectar nodos mediante cables MoCA 2.5.', 'Utilizar una topología de tipo estrella central.', 'Mapear la infraestructura de cables coaxiales.'], correctIndex: 0, justification: 'Espejos, peceras, microondas y hormigón son obstáculos críticos señalados en la guía. B, C, D y E son acciones recomendadas o neutrales, no obstáculos.' },
+        { id: 'r18', text: 'En una red híbrida, ¿cuál es la función de un inyector PoE en el "Pilar 3"?', options: ['Proveer energía y datos por un solo cable.', 'Convertir señales ópticas en señales de cobre.', 'Amplificar la señal WiFi en zonas de sombra.', 'Dividir el ancho de banda entre varios nodos.', 'Sincronizar las fases del tablero eléctrico.'], correctIndex: 0, justification: 'El inyector permite unificar energía y datos para dispositivos como APs de techo o cámaras sin enchufes cercanos. Las otras opciones describen funciones de otros dispositivos (ONT, Repetidores, PLC).' },
+        { id: 'r19', text: '¿Por qué el canal de 320 MHz es una pieza clave en la revolución de WiFi 7?', options: ['Ofrece el doble de ancho de banda por canal.', 'Mejora la penetración en paredes de ladrillo.', 'Reduce el costo de instalación de fibra FTTH.', 'Permite el uso de conectores RJ45 en el aire.', 'Asegura la compatibilidad con dispositivos 802.11b.'], correctIndex: 0, justification: 'WiFi 7 introduce canales de 320 MHz, que es el doble del ancho de banda por canal comparado con estándares previos, ideal para VR y Gaming. B, C, D y E son técnicamente incorrectas en este contexto.' },
+        { id: 'r20', text: 'Ante un despliegue en una casa de adobe sin ductos, ¿qué tecnología es la más viable según la matriz de decisión?', options: ['Implementar una red Mesh de tipo inalámbrico.', 'Realizar obra para instalar cables de Cat.7.', 'Desplegar fibra de tipo POF por las paredes.', 'Utilizar MoCA 2.5 a través de cables coaxiales.', 'Instalar un switch de tipo PoE++ en el rack.'], correctIndex: 0, justification: 'La matriz de decisión indica explícitamente que el escenario óptimo para Mesh inalámbrico son casas de adobe/ladrillo sin ductos. B, C y D requieren infraestructura que el escenario asume inexistente o difícil de instalar.' }
+    ];
+
+    // ==================== CONFIGURACIÓN ====================
+    const N = 10; // número de preguntas por prueba
+    const CORRECT_PASSWORD = 'Tecno2026';
+
+    // ==================== ESTADO ====================
+    let currentQuestions = [];      // preguntas seleccionadas y mezcladas para esta prueba
+    let userAnswers = {};          // { id: selectedIndex }
+    let currentIndex = 0;
+    let quizActive = false;
+    let quizFinished = false;
+    let resultsShown = false;
+
+    // ==================== DOM REFS ====================
+    const welcomeScreen = document.getElementById('welcomeScreen');
+    const quizContent = document.getElementById('quizContent');
+    const resultsScreen = document.getElementById('resultsScreen');
+    const totalQuestionsDisplay = document.getElementById('totalQuestionsDisplay');
+    const totalResp = document.getElementById('totalResp');
+    const totalQ = document.getElementById('totalQ');
+    const respondidasCount = document.getElementById('respondidasCount');
+    const progressBarFill = document.getElementById('progressBarFill');
+    const qIndicatorText = document.getElementById('qIndicatorText');
+    const questionText = document.getElementById('questionText');
+    const optionsList = document.getElementById('optionsList');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const btnCorrect = document.getElementById('btnCorrect');
+    const btnNewTest = document.getElementById('btnNewTest');
+    const resultsEmoji = document.getElementById('resultsEmoji');
+    const resultsCircle = document.getElementById('resultsCircle');
+    const resultsPercentage = document.getElementById('resultsPercentage');
+    const resultsSummary = document.getElementById('resultsSummary');
+    const resultsDetail = document.getElementById('resultsDetail');
+    const btnStart = document.getElementById('btnStart');
+    const passwordModal = document.getElementById('passwordModal');
+    const passwordInput = document.getElementById('passwordInput');
+    const modalConfirm = document.getElementById('modalConfirm');
+    const modalCancel = document.getElementById('modalCancel');
+    const modalError = document.getElementById('modalError');
+
+    // ==================== UTILIDADES ====================
+    function shuffleArray(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    // Mezcla las opciones de una pregunta y reasigna el índice correcto
+    function shuffleOptions(q) {
+        const origOpts = q.options.slice();
+        const correctText = origOpts[q.correctIndex];
+        const indices = origOpts.map((_, i) => i);
+        const shuffledIdx = shuffleArray(indices);
+        const newOpts = shuffledIdx.map(i => origOpts[i]);
+        const newCorrect = newOpts.indexOf(correctText);
+        return {
+            ...q,
+            options: newOpts,
+            correctIndex: newCorrect
+        };
+    }
+
+    // Selecciona N preguntas aleatorias del banco y mezcla sus opciones
+    function pickQuestions(n) {
+        const shuffledBank = shuffleArray(BANK);
+        const selected = shuffledBank.slice(0, n);
+        return selected.map(q => shuffleOptions(q));
+    }
+
+    // ==================== INICIALIZAR NUEVA PRUEBA ====================
+    function initNewTest() {
+        currentQuestions = pickQuestions(N);
+        userAnswers = {};
+        currentIndex = 0;
+        quizActive = true;
+        quizFinished = false;
+        resultsShown = false;
+
+        welcomeScreen.classList.add('hidden');
+        quizContent.classList.add('active');
+        resultsScreen.classList.remove('active');
+        btnNewTest.classList.remove('visible');
+
+        totalResp.textContent = N;
+        totalQ.textContent = N;
+        totalQuestionsDisplay.textContent = N;
+
+        renderQuestion(0);
+        updateProgress();
+    }
+
+    // ==================== RENDER PREGUNTA ====================
+    function renderQuestion(index) {
+        if (!quizActive) return;
+        if (index < 0 || index >= currentQuestions.length) return;
+        currentIndex = index;
+        const q = currentQuestions[index];
+        const qId = q.id;
+        const answered = userAnswers.hasOwnProperty(qId);
+        const selectedIdx = userAnswers[qId] !== undefined ? userAnswers[qId] : null;
+
+        questionText.textContent = q.text;
+        optionsList.innerHTML = '';
+
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+        q.options.forEach((opt, i) => {
+            const li = document.createElement('li');
+            li.className = 'option-item';
+            if (answered) {
+                li.classList.add('disabled');
+                // No mostramos correcto/incorrecto, solo selección
+                if (i === selectedIdx) {
+                    li.classList.add('selected');
+                }
+            } else {
+                // Sin feedback inmediato
+                li.addEventListener('click', () => handleSelect(qId, i));
+            }
+
+            li.innerHTML = `
+                <span class="option-letter">${letters[i]}</span>
+                <span class="option-text">${opt}</span>
+                <span class="option-icon"></span>
+            `;
+            optionsList.appendChild(li);
+        });
+
+        btnPrev.disabled = (currentIndex === 0);
+        btnNext.textContent = (currentIndex === currentQuestions.length - 1) ? 'Finalizar →' : 'Siguiente →';
+        qIndicatorText.textContent = `Pregunta ${currentIndex + 1} de ${currentQuestions.length}`;
+        updateProgress();
+    }
+
+    // ==================== MANEJAR SELECCIÓN ====================
+    function handleSelect(qId, idx) {
+        if (userAnswers.hasOwnProperty(qId)) return;
+        userAnswers[qId] = idx;
+        renderQuestion(currentIndex);
+    }
+
+    // ==================== ACTUALIZAR PROGRESO ====================
+    function updateProgress() {
+        const answered = Object.keys(userAnswers).length;
+        const total = currentQuestions.length;
+        respondidasCount.textContent = `${answered} / ${total} respondidas`;
+        progressBarFill.style.width = `${Math.round((answered / total) * 100)}%`;
+    }
+
+    // ==================== NAVEGACIÓN ====================
+    function goNext() {
+        if (!quizActive) return;
+        if (currentIndex < currentQuestions.length - 1) {
+            renderQuestion(currentIndex + 1);
+        } else {
+            // Finalizar: no se muestra corrección automática, el usuario debe presionar "Corrección"
+            // Pero podemos mostrar un mensaje de que ya respondió todas
+            if (Object.keys(userAnswers).length === currentQuestions.length) {
+                // Todo respondido, habilitar corrección
+                btnCorrect.textContent = '🔐 Corrección';
+            } else {
+                btnCorrect.textContent = '🔐 Corrección';
+            }
+        }
+    }
+
+    function goPrev() {
+        if (!quizActive) return;
+        if (currentIndex > 0) renderQuestion(currentIndex - 1);
+    }
+
+    // ==================== CORRECCIÓN CON CONTRASEÑA ====================
+    function openPasswordModal() {
+        passwordModal.classList.add('active');
+        passwordInput.value = '';
+        modalError.classList.remove('visible');
+        passwordInput.focus();
+    }
+
+    function closePasswordModal() {
+        passwordModal.classList.remove('active');
+        passwordInput.value = '';
+        modalError.classList.remove('visible');
+    }
+
+    function verifyPassword() {
+        const pwd = passwordInput.value.trim();
+        if (pwd === CORRECT_PASSWORD) {
+            closePasswordModal();
+            showResults();
+        } else {
+            modalError.classList.add('visible');
+            passwordInput.value = '';
+            passwordInput.focus();
+        }
+    }
+
+    // ==================== MOSTRAR RESULTADOS ====================
+    function showResults() {
+        // Salir de fullscreen si está activo
+        if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+        }
+
+        quizActive = false;
+        quizFinished = true;
+        resultsShown = true;
+        quizContent.classList.remove('active');
+        resultsScreen.classList.add('active');
+
+        const total = currentQuestions.length;
+        let correct = 0;
+        const details = [];
+
+        currentQuestions.forEach((q, idx) => {
+            const userIdx = userAnswers[q.id];
+            const isCorrect = (userIdx === q.correctIndex);
+            if (isCorrect) correct++;
+            details.push({
+                question: q.text,
+                userChoice: userIdx !== undefined ? q.options[userIdx] : '(sin respuesta)',
+                correctChoice: q.options[q.correctIndex],
+                isCorrect: isCorrect,
+                justification: q.justification
+            });
+        });
+
+        const pct = Math.round((correct / total) * 100);
+        resultsCircle.style.setProperty('--pct', pct * 3.6 + 'deg');
+        resultsCircle.classList.remove('excellent', 'good', 'fair', 'poor');
+        if (pct >= 90) resultsCircle.classList.add('excellent');
+        else if (pct >= 70) resultsCircle.classList.add('good');
+        else if (pct >= 50) resultsCircle.classList.add('fair');
+        else resultsCircle.classList.add('poor');
+
+        resultsPercentage.textContent = pct;
+
+        let emoji, msg;
+        if (pct >= 90) {
+            emoji = '🏆';
+            msg = '¡Excelente! Dominas la infraestructura de domótica híbrida y redes avanzadas.';
+        } else if (pct >= 70) {
+            emoji = '👍';
+            msg = 'Muy buen trabajo. Tienes una base sólida en tecnologías de red.';
+        } else if (pct >= 50) {
+            emoji = '📚';
+            msg = 'Vas por buen camino. Repasa las justificaciones para afianzar conceptos.';
+        } else {
+            emoji = '💪';
+            msg = 'Sigue practicando. Cada error es una oportunidad para fortalecer tu conocimiento.';
+        }
+        resultsEmoji.textContent = emoji;
+        resultsSummary.innerHTML = `
+            <strong>${correct} aciertos</strong> de ${total} preguntas.<br>
+            Has respondido <strong>${Object.keys(userAnswers).length}</strong> de ${total}.<br>
+            ${msg}
+        `;
+
+        // Detalle
+        let detailHtml = '<table><thead><tr><th>#</th><th>Pregunta</th><th>Tu respuesta</th><th>Correcta</th><th>Justificación</th></tr></thead><tbody>';
+        details.forEach((d, i) => {
+            const mark = d.isCorrect ? '<span class="correct-mark">✓</span>' : '<span class="incorrect-mark">✗</span>';
+            detailHtml += `<tr>
+                <td>${i+1}</td>
+                <td style="font-size:0.8rem;">${d.question.substring(0, 40)}…</td>
+                <td>${d.userChoice}</td>
+                <td>${d.correctChoice}</td>
+                <td style="font-size:0.75rem;">${d.justification}</td>
+            </tr>`;
+        });
+        detailHtml += '</tbody></table>';
+        resultsDetail.innerHTML = detailHtml;
+
+        // Mostrar botón Nueva Prueba
+        btnNewTest.classList.add('visible');
+    }
+
+    // ==================== FULLSCREEN ====================
+    function enterFullscreen() {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+            el.requestFullscreen().catch(() => {
+                // Si falla, continuar de todos modos
+                startQuizAfterFullscreen();
+            });
+            // Esperamos un poco para que el navegador complete
+            setTimeout(startQuizAfterFullscreen, 300);
+        } else {
+            startQuizAfterFullscreen();
+        }
+    }
+
+    function startQuizAfterFullscreen() {
+        initNewTest();
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    btnStart.addEventListener('click', enterFullscreen);
+
+    btnNext.addEventListener('click', goNext);
+    btnPrev.addEventListener('click', goPrev);
+
+    btnCorrect.addEventListener('click', openPasswordModal);
+
+    modalConfirm.addEventListener('click', verifyPassword);
+    modalCancel.addEventListener('click', closePasswordModal);
+    passwordInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') verifyPassword();
+        if (e.key === 'Escape') closePasswordModal();
+    });
+
+    btnNewTest.addEventListener('click', function() {
+        // Reiniciar todo: volver a bienvenida
+        resultsScreen.classList.remove('active');
+        quizContent.classList.remove('active');
+        welcomeScreen.classList.remove('hidden');
+        btnNewTest.classList.remove('visible');
+        quizActive = false;
+        quizFinished = false;
+        resultsShown = false;
+        userAnswers = {};
+        currentQuestions = [];
+        // Actualizar número en bienvenida
+        totalQuestionsDisplay.textContent = N;
+    });
+
+    // Teclado
+    document.addEventListener('keydown', function(e) {
+        if (quizActive && !quizFinished) {
+            if (e.key === 'ArrowRight' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+                e.preventDefault();
+                goNext();
+            }
+            if (e.key === 'ArrowLeft' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+                e.preventDefault();
+                goPrev();
+            }
+            // Atajos de letras para seleccionar opciones
+            if (currentIndex >= 0 && currentIndex < currentQuestions.length) {
+                const q = currentQuestions[currentIndex];
+                const qId = q.id;
+                if (!userAnswers.hasOwnProperty(qId)) {
+                    const keyMap = { 'a': 0, 'b': 1, 'c': 2, 'd': 3, 'e': 4 };
+                    const pressed = e.key.toLowerCase();
+                    if (keyMap.hasOwnProperty(pressed) && keyMap[pressed] < q.options.length) {
+                        e.preventDefault();
+                        handleSelect(qId, keyMap[pressed]);
+                    }
+                }
+            }
+        }
+    });
+
+    // Bloqueo adicional para gestos táctiles (ya cubierto)
+
+    // ==================== INICIALIZACIÓN ====================
+    // Mostrar bienvenida por defecto
+    welcomeScreen.classList.remove('hidden');
+    quizContent.classList.remove('active');
+    resultsScreen.classList.remove('active');
+    totalQuestionsDisplay.textContent = N;
+
+    // Prevenir navegación hacia atrás con history
+    history.pushState(null, null, location.href);
+
+    console.log('%c🔒 Entorno de evaluación asegurado.', 'color: #0d7377; font-size: 14px; font-weight: bold;');
+})();
+</script>
+</body>
+</html>
